@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Commission Team Summary - Performance Pro</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ec5b13",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#221610",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; }
+        .kpi-card { transition: all 0.3s ease; }
+        .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        [data-kpi] { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+    
+<div class="layout-container flex h-full grow flex-col">
+    <!-- Header -->
+    <header class="grid grid-cols-3 items-center border-b border-primary/10 bg-white dark:bg-background-dark px-6 md:px-10 py-4 sticky top-0 z-50">
+        <!-- Logo -->
+        <div class="flex items-center gap-4">
+            <div class="h-10 w-10 flex items-center justify-center rounded-lg bg-primary text-white">
+                <span class="material-symbols-outlined">dashboard</span>
+            </div>
+            <h2 class="text-slate-900 dark:text-white text-lg font-bold">Performance Pro</h2>
+        </div>
+
+        <!-- Center - User Info -->
+        <div class="flex justify-center">
+            <div class="text-center">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Logged in as</p>
+                <p class="font-semibold text-slate-900 dark:text-white">
+                    <span data-user="username">User</span>
+                    (<span data-user="role">Role</span>)
+                </p>
+            </div>
+        </div>
+
+        <!-- Right - Actions -->
+        <div class="flex justify-end gap-2 items-center">
+            <!-- Refresh Indicator -->
+            <div id="refresh-indicator" class="hidden">
+                <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                    <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                    <span>Updating...</span>
+                </div>
+            </div>
+
+            <!-- Last Refresh -->
+            <div class="text-xs text-slate-500 dark:text-slate-400 mr-4">
+                Last updated: <span id="last-refresh" class="font-mono">--:--:--</span>
+            </div>
+
+            <!-- Manual Refresh -->
+            <button data-action="refresh" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors" title="Refresh Now">
+                <span class="material-symbols-outlined">refresh</span>
+            </button>
+
+            <!-- Dark Mode Toggle -->
+            <button data-action="dark-mode" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors" title="Toggle Dark Mode">
+                <span class="material-symbols-outlined">dark_mode</span>
+            </button>
+
+            <!-- Notifications -->
+            <button data-action="notifications" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+
+            <!-- Settings -->
+            <button data-action="settings" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors">
+                <span class="material-symbols-outlined">settings</span>
+            </button>
+
+            <!-- Logout -->
+            <button data-action="logout" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-colors">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="text-sm font-semibold">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white dark:bg-background-dark/50 border-b border-primary/10 px-6 md:px-10">
+        <div class="flex gap-8">
+            <a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-4 transition-all" href="/dashboard.html">
+                <span class="text-sm font-bold leading-normal">Commission Team Summary</span>
+            </a>
+            <a data-tab="individual" class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 pb-3 pt-4 hover:text-primary transition-all" href="/individual.html">
+                <span class="text-sm font-bold leading-normal">Individual Performance</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Action Bar -->
+    <div class="flex justify-between items-center gap-2 px-6 md:px-10 py-6">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Team Performance Overview</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Real-time metrics updated every 60 seconds</p>
+        </div>
+        <div class="flex gap-2">
+            <button data-action="filter" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/20 bg-white dark:bg-background-dark text-slate-700 dark:text-slate-200 hover:bg-primary/5 transition-colors">
+                <span class="material-symbols-outlined text-primary">filter_list</span>
+                <span class="text-sm font-semibold">Filter Results</span>
+            </button>
+            <button data-action="email" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors">
+                <span class="material-symbols-outlined">mail</span>
+                <span class="text-sm font-semibold">Email Screenshot</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <main class="px-6 md:px-10 pb-12">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- KPI Card 1: Total Commission Updated -->
+            <div data-kpi-card="commission-updated" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Total Commission Updated</p>
+                    <span class="material-symbols-outlined text-primary/40">update</span>
+                </div>
+                <p data-kpi="commission-updated" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[75%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 2: Total Commission Created -->
+            <div data-kpi-card="commission-created" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Total Commission Created</p>
+                    <span class="material-symbols-outlined text-primary/40">add_task</span>
+                </div>
+                <p data-kpi="commission-created" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[60%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 3: Total Commission -->
+            <div data-kpi-card="total-commission" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Total Commission</p>
+                    <span class="material-symbols-outlined text-primary/40">payments</span>
+                </div>
+                <p data-kpi="total-commission" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[90%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 4: Mails Assigned -->
+            <div data-kpi-card="mails-assigned" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Mails Assigned</p>
+                    <span class="material-symbols-outlined text-primary/40">mail</span>
+                </div>
+                <p data-kpi="mails-assigned" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[45%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 5: Properties Created -->
+            <div data-kpi-card="properties-created" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Properties Created</p>
+                    <span class="material-symbols-outlined text-primary/40">domain</span>
+                </div>
+                <p data-kpi="properties-created" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[30%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 6: FAQs Updated -->
+            <div data-kpi-card="faqs-updated" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">FAQs Updated</p>
+                    <span class="material-symbols-outlined text-primary/40">quiz</span>
+                </div>
+                <p data-kpi="faqs-updated" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[55%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 7: API Enabled Props -->
+            <div data-kpi-card="api-enabled" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">API Enabled Props</p>
+                    <span class="material-symbols-outlined text-primary/40">api</span>
+                </div>
+                <p data-kpi="api-enabled" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[20%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 8: Total Video Created -->
+            <div data-kpi-card="video-created" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Total Video Created</p>
+                    <span class="material-symbols-outlined text-primary/40">videocam</span>
+                </div>
+                <p data-kpi="video-created" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[15%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 9: Staging Properties -->
+            <div data-kpi-card="staging-properties" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Staging Properties</p>
+                    <span class="material-symbols-outlined text-primary/40">developer_board</span>
+                </div>
+                <p data-kpi="staging-properties" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[40%]"></div>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+</div>
+
+<!-- Filter Modal -->
+<div id="filter-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 max-w-md w-full mx-4">
+        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Filter Data</h3>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">From Date</label>
+                <input id="filter-start-date" type="date" class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary outline-none"/>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">To Date</label>
+                <input id="filter-end-date" type="date" class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary outline-none"/>
+            </div>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+            <button onclick="dashboard.applyFilter(document.getElementById('filter-start-date').value, document.getElementById('filter-end-date').value)" class="flex-1 bg-primary text-white py-2 px-4 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+                Apply Filter
+            </button>
+            <button onclick="dashboard.clearFilters()" class="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                Clear
+            </button>
+            <button onclick="dashboard.hideFilterModal()" class="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Load Scripts -->
+<script src="/js/config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/dashboard.js"></script>
+
+</body>
+</html>

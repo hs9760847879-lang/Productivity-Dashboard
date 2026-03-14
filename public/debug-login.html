@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Debug Login - Performance Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8">Login Debug Tool</h1>
+        
+        <!-- Step 1: Test Sheet Access -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Step 1: Test Google Sheet Access</h2>
+            <button onclick="testSheetAccess()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                Test Sheet Access
+            </button>
+            <pre id="sheet-result" class="mt-4 bg-gray-100 p-4 rounded text-sm overflow-auto max-h-96"></pre>
+        </div>
+
+        <!-- Step 2: View Credentials -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Step 2: View Stored Credentials</h2>
+            <button onclick="viewCredentials()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                Load Credentials from Sheet
+            </button>
+            <pre id="creds-result" class="mt-4 bg-gray-100 p-4 rounded text-sm overflow-auto max-h-96"></pre>
+        </div>
+
+        <!-- Step 3: Test Login -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Step 3: Test Login</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-semibold mb-2">Role:</label>
+                    <select id="debug-role" class="border rounded px-3 py-2 w-full">
+                        <option value="admin">Admin</option>
+                        <option value="agent">Agent</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-2">Username:</label>
+                    <input id="debug-username" type="text" class="border rounded px-3 py-2 w-full" placeholder="Enter username"/>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-2">Password:</label>
+                    <input id="debug-password" type="text" class="border rounded px-3 py-2 w-full" placeholder="Enter password"/>
+                    <p class="text-sm text-gray-500 mt-1">Using text input to see what you're typing</p>
+                </div>
+                <button onclick="testLogin()" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+                    Test Login
+                </button>
+            </div>
+            <pre id="login-result" class="mt-4 bg-gray-100 p-4 rounded text-sm overflow-auto"></pre>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+            <h3 class="font-bold mb-2">📋 Expected Credentials:</h3>
+            <ul class="space-y-1 text-sm">
+                <li><strong>Admin 1:</strong> Himanshu / 23-03-1984@Hs</li>
+                <li><strong>Admin 2:</strong> Simran / 01-01-2026@Sa</li>
+                <li><strong>Agent:</strong> Agent / Agent123</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script>
+        // Test sheet access
+        async function testSheetAccess() {
+            const result = document.getElementById('sheet-result');
+            result.textContent = 'Loading...';
+            
+            try {
+                const url = CONFIG.URLS.LOGIN;
+                result.textContent += '\n\n📡 Fetching from:\n' + url;
+                
+                const response = await fetch(url);
+                result.textContent += '\n\n✅ Response Status: ' + response.status;
+                
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                
+                const csv = await response.text();
+                result.textContent += '\n\n📄 Raw CSV Data:\n' + csv.substring(0, 500) + '...';
+                
+                // Parse CSV
+                const lines = csv.trim().split('\n');
+                result.textContent += '\n\n📊 Parsed Lines: ' + lines.length;
+                result.textContent += '\n\nFirst 5 lines:';
+                lines.slice(0, 5).forEach((line, i) => {
+                    result.textContent += '\nLine ' + (i + 1) + ': ' + line;
+                });
+                
+            } catch (error) {
+                result.textContent += '\n\n❌ ERROR: ' + error.message;
+                result.textContent += '\n\nPossible causes:';
+                result.textContent += '\n1. Sheet is not public';
+                result.textContent += '\n2. Wrong Sheet ID';
+                result.textContent += '\n3. CORS issue';
+            }
+        }
+
+        // View credentials
+        async function viewCredentials() {
+            const result = document.getElementById('creds-result');
+            result.textContent = 'Loading credentials...';
+            
+            try {
+                const url = CONFIG.URLS.LOGIN;
+                const response = await fetch(url);
+                const csv = await response.text();
+                
+                // Parse CSV
+                const lines = csv.trim().split('\n');
+                const data = lines.map(line => line.split(',').map(cell => cell.trim()));
+                
+                result.textContent = '📋 Credentials Found:\n\n';
+                
+                // Admin credentials
+                if (data[0]) {
+                    result.textContent += '👤 ADMIN USERNAMES:\n';
+                    result.textContent += 'Row 1, Col B: "' + data[0][1] + '"\n';
+                    result.textContent += 'Row 1, Col C: "' + data[0][2] + '"\n\n';
+                }
+                
+                if (data[1]) {
+                    result.textContent += '🔑 ADMIN PASSWORDS:\n';
+                    result.textContent += 'Row 2, Col B: "' + data[1][1] + '"\n';
+                    result.textContent += 'Row 2, Col C: "' + data[1][2] + '"\n\n';
+                }
+                
+                // Agent credentials
+                if (data[3] && data[4]) {
+                    result.textContent += '👤 AGENT USERNAME:\n';
+                    result.textContent += 'Row 4, Col B: "' + data[3][1] + '"\n\n';
+                    
+                    result.textContent += '🔑 AGENT PASSWORD:\n';
+                    result.textContent += 'Row 5, Col B: "' + data[4][1] + '"\n\n';
+                }
+                
+                result.textContent += '\n\n📊 Full Data Structure:\n';
+                result.textContent += JSON.stringify(data, null, 2);
+                
+            } catch (error) {
+                result.textContent = '❌ ERROR: ' + error.message;
+            }
+        }
+
+        // Test login
+        async function testLogin() {
+            const result = document.getElementById('login-result');
+            const role = document.getElementById('debug-role').value;
+            const username = document.getElementById('debug-username').value;
+            const password = document.getElementById('debug-password').value;
+            
+            result.textContent = 'Testing login...\n\n';
+            result.textContent += '📋 Input:\n';
+            result.textContent += 'Role: ' + role + '\n';
+            result.textContent += 'Username: "' + username + '"\n';
+            result.textContent += 'Password: "' + password + '"\n\n';
+            
+            try {
+                // Fetch credentials
+                const url = CONFIG.URLS.LOGIN;
+                const response = await fetch(url);
+                const csv = await response.text();
+                const lines = csv.trim().split('\n');
+                const data = lines.map(line => line.split(',').map(cell => cell.trim()));
+                
+                result.textContent += '🔍 Checking credentials...\n\n';
+                
+                if (role === 'admin') {
+                    // Check admin credentials
+                    const adminUsernames = [data[0][1], data[0][2]];
+                    const adminPasswords = [data[1][1], data[1][2]];
+                    
+                    result.textContent += 'Admin usernames in sheet: ' + JSON.stringify(adminUsernames) + '\n';
+                    result.textContent += 'Admin passwords in sheet: ' + JSON.stringify(adminPasswords) + '\n\n';
+                    
+                    const index = adminUsernames.findIndex(u => u === username);
+                    
+                    if (index === -1) {
+                        result.textContent += '❌ Username not found!\n';
+                        result.textContent += 'You entered: "' + username + '"\n';
+                        result.textContent += 'Available: ' + adminUsernames.join(', ');
+                    } else {
+                        result.textContent += '✅ Username found at index ' + index + '\n';
+                        
+                        if (adminPasswords[index] === password) {
+                            result.textContent += '✅ Password matches!\n';
+                            result.textContent += '🎉 LOGIN SUCCESSFUL!';
+                        } else {
+                            result.textContent += '❌ Password mismatch!\n';
+                            result.textContent += 'You entered: "' + password + '"\n';
+                            result.textContent += 'Expected: "' + adminPasswords[index] + '"\n';
+                            result.textContent += 'Length entered: ' + password.length + '\n';
+                            result.textContent += 'Length expected: ' + adminPasswords[index].length;
+                        }
+                    }
+                } else {
+                    // Check agent credentials
+                    const agentUsername = data[3][1];
+                    const agentPassword = data[4][1];
+                    
+                    result.textContent += 'Agent username in sheet: "' + agentUsername + '"\n';
+                    result.textContent += 'Agent password in sheet: "' + agentPassword + '"\n\n';
+                    
+                    if (agentUsername === username) {
+                        result.textContent += '✅ Username matches!\n';
+                        
+                        if (agentPassword === password) {
+                            result.textContent += '✅ Password matches!\n';
+                            result.textContent += '🎉 LOGIN SUCCESSFUL!';
+                        } else {
+                            result.textContent += '❌ Password mismatch!\n';
+                            result.textContent += 'You entered: "' + password + '"\n';
+                            result.textContent += 'Expected: "' + agentPassword + '"\n';
+                            result.textContent += 'Length entered: ' + password.length + '\n';
+                            result.textContent += 'Length expected: ' + agentPassword.length;
+                        }
+                    } else {
+                        result.textContent += '❌ Username mismatch!\n';
+                        result.textContent += 'You entered: "' + username + '"\n';
+                        result.textContent += 'Expected: "' + agentUsername + '"';
+                    }
+                }
+                
+            } catch (error) {
+                result.textContent += '\n\n❌ ERROR: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
