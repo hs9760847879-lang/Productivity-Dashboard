@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Individual Performance - Performance Pro</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols_Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ec5b13",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#221610",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+
+<div class="layout-container flex h-full grow flex-col">
+    <!-- Header -->
+    <header class="grid grid-cols-3 items-center border-b border-primary/10 bg-white dark:bg-background-dark px-6 md:px-10 py-4 sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <div class="h-10 w-10 flex items-center justify-center rounded-lg bg-primary text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <h2 class="text-slate-900 dark:text-white text-lg font-bold">Performance Pro</h2>
+        </div>
+        <div class="flex justify-center">
+            <div class="text-center">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Logged in as</p>
+                <p class="font-semibold text-slate-900 dark:text-white">
+                    <span data-user="username">User</span> (<span data-user="role">Role</span>)
+                </p>
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 items-center">
+            <button data-action="dark-mode" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+            <button data-action="logout" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span class="text-sm font-semibold">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white dark:bg-background-dark/50 border-b border-primary/10 px-6 md:px-10">
+        <div class="flex gap-8">
+            <a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 pb-3 pt-4 hover:text-primary transition-all" href="/dashboard.html">
+                <span class="text-sm font-bold leading-normal">Commission Team Summary</span>
+            </a>
+            <a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-4 transition-all" href="/individual.html">
+                <span class="text-sm font-bold leading-normal">Individual Performance</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Filters -->
+    <div class="bg-white dark:bg-background-dark border-b border-primary/10 px-6 md:px-10 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">From Date</label>
+                    <input id="filter-start-date" type="date" class="px-4 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary outline-none"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">To Date</label>
+                    <input id="filter-end-date" type="date" class="px-4 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary outline-none"/>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button id="apply-filter" class="bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg> Apply Filters
+                </button>
+                <button id="export-csv" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 px-6 py-2 rounded-lg font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
+                    Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Individual Performance Cards -->
+    <main class="px-6 md:px-10 py-8">
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Team Member Performance</h2>
+        
+        <div id="member-cards" class="space-y-6">
+            <!-- Member cards will be generated here -->
+        </div>
+    </main>
+</div>
+
+<!-- Load Scripts -->
+<script src="/js/config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/individual.js"></script>
+
+</body>
+</html>
