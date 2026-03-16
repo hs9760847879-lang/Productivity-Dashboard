@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Commission Team Summary - Performance Pro</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ec5b13",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#221610",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Public Sans', sans-serif; }
+        .kpi-card { transition: all 0.3s ease; }
+        .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        [data-kpi] { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+    
+<div class="layout-container flex h-full grow flex-col">
+    <!-- Header -->
+    <header class="grid grid-cols-3 items-center border-b border-primary/10 bg-white dark:bg-background-dark px-6 md:px-10 py-4 sticky top-0 z-50">
+        <!-- Logo -->
+        <div class="flex items-center gap-4">
+            <div class="h-10 w-10 flex items-center justify-center rounded-lg bg-primary text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <h2 class="text-slate-900 dark:text-white text-lg font-bold">Performance Pro</h2>
+        </div>
+
+        <!-- Center - User Info -->
+        <div class="flex justify-center">
+            <div class="text-center">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Logged in as</p>
+                <p class="font-semibold text-slate-900 dark:text-white">
+                    <span data-user="username">User</span>
+                    (<span data-user="role">Role</span>)
+                </p>
+            </div>
+        </div>
+
+        <!-- Right - Actions -->
+        <div class="flex justify-end gap-2 items-center">
+            <!-- Refresh Indicator -->
+            <div id="refresh-indicator" class="hidden">
+                <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                    <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                    <span>Updating...</span>
+                </div>
+            </div>
+
+            <!-- Last Refresh -->
+            <div class="text-xs text-slate-500 dark:text-slate-400 mr-4">
+                Last updated: <span id="last-refresh" class="font-mono">--:--:--</span>
+            </div>
+
+            <!-- Manual Refresh -->
+            <button data-action="refresh" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors" title="Refresh Now">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+
+            <!-- Dark Mode Toggle -->
+            <button data-action="dark-mode" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors" title="Toggle Dark Mode">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+
+            <!-- Notifications -->
+            <button data-action="notifications" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </button>
+
+            <!-- Settings -->
+            <button data-action="settings" class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+
+            <!-- Logout -->
+            <button data-action="logout" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span class="text-sm font-semibold">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white dark:bg-background-dark/50 border-b border-primary/10 px-6 md:px-10">
+        <div class="flex gap-8">
+            <a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-4 transition-all" href="/dashboard.html">
+                <span class="text-sm font-bold leading-normal">Commission Team Summary</span>
+            </a>
+            <a data-tab="individual" class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 pb-3 pt-4 hover:text-primary transition-all" href="/individual.html">
+                <span class="text-sm font-bold leading-normal">Individual Performance</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Action Bar -->
+    <div class="flex justify-between items-center gap-2 px-6 md:px-10 py-6">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Team Performance Overview</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Real-time metrics updated every 60 seconds</p>
+        </div>
+        <div class="flex gap-2">
+            <button data-action="filter" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/20 bg-white dark:bg-background-dark text-slate-700 dark:text-slate-200 hover:bg-primary/5 transition-colors">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                <span class="text-sm font-semibold">Filter Results</span>
+            </button>
+            <button data-action="email" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <span class="text-sm font-semibold">Email Screenshot</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <main class="px-6 md:px-10 pb-12">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- KPI Card 1: Total Commission Updated -->
+            <div data-kpi-card="commission-updated" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Total Commission Updated</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </div>
+                <p data-kpi="commission-updated" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[75%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 2: Total Commission Created -->
+            <div data-kpi-card="commission-created" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Total Commission Created</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                </div>
+                <p data-kpi="commission-created" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[60%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 3: Total Commission -->
+            <div data-kpi-card="total-commission" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Total Commission</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+                <p data-kpi="total-commission" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[90%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 4: Mails Assigned -->
+            <div data-kpi-card="mails-assigned" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Mails Assigned</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+                <p data-kpi="mails-assigned" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[45%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 5: Properties Created -->
+            <div data-kpi-card="properties-created" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Properties Created</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                </div>
+                <p data-kpi="properties-created" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[30%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 6: FAQs Updated -->
+            <div data-kpi-card="faqs-updated" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">FAQs Updated</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <p data-kpi="faqs-updated" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[55%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 7: API Enabled Props -->
+            <div data-kpi-card="api-enabled" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">API Enabled Props</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                </div>
+                <p data-kpi="api-enabled" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[20%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 8: Total Video Created -->
+            <div data-kpi-card="video-created" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Total Video Created</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </div>
+                <p data-kpi="video-created" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[15%]"></div>
+                </div>
+            </div>
+
+            <!-- KPI Card 9: Staging Properties -->
+            <div data-kpi-card="staging-properties" class="kpi-card flex flex-col gap-3 rounded-xl p-8 bg-white dark:bg-slate-900/40 border border-primary/5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase tracking-wider">Staging Properties</p>
+                    <svg class="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+                </div>
+                <p data-kpi="staging-properties" class="text-slate-900 dark:text-white text-4xl font-extrabold leading-tight">0</p>
+                <div class="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[40%]"></div>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+</div>
+
+<!-- Filter Modal -->
+<div id="filter-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 max-w-md w-full mx-4">
+        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Filter Data</h3>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">From Date</label>
+                <input id="filter-start-date" type="date" class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary outline-none"/>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">To Date</label>
+                <input id="filter-end-date" type="date" class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary outline-none"/>
+            </div>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+            <button onclick="dashboard.applyFilter(document.getElementById('filter-start-date').value, document.getElementById('filter-end-date').value)" class="flex-1 bg-primary text-white py-2 px-4 rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+                Apply Filter
+            </button>
+            <button onclick="dashboard.clearFilters()" class="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                Clear
+            </button>
+            <button onclick="dashboard.hideFilterModal()" class="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Load Scripts -->
+<script src="/js/config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/dashboard.js"></script>
+
+</body>
+</html>

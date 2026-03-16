@@ -1,0 +1,17 @@
+{
+  "name": "live-performance-dashboard",
+  "version": "1.0.0",
+  "description": "Live Performance Dashboard with Google Sheets Integration",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo 'Build complete'",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "html2canvas": "^1.4.1"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.x"
+  }
+}
